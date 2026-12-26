@@ -18,24 +18,11 @@ This repository features an enterprise-grade financial management, expense track
 
 The project integrates the deep financial analytics capabilities of an expense management system with the multi-tenant isolation, cryptographic session management, and automated security verification of an enterprise banking backend.
 
-```
-       ┌────────────────────────────────────────────────────────┐
-       │     Modern React 18 Client (Glassmorphism + 3D)        │
-       │    Overview Ledger | Deep Analytics | Security Review  │
-       └───────────────────────────┬────────────────────────────┘
-                                   │ REST (HttpOnly JWT)
-                                   ▼
-       ┌────────────────────────────────────────────────────────┐
-       │   Enterprise Java 21 / Spring Boot 3 / Spring Sec 6    │
-       │    Method Security (@PreAuthorize) | Parameterized JPA │
-       │    Jakarta Bean Validation | Exception Sanitization    │
-       └───────────────────────────┬────────────────────────────┘
-                                   │ H2 / PostgreSQL
-                                   ▼
-       ┌────────────────────────────────────────────────────────┐
-       │      Automated Python 3.10 Pentest Suite (7/7 Pass)    │
-       │    BOLA/IDOR | JWT Tampering | SQLi | Mass Assignment  │
-       └────────────────────────────────────────────────────────┘
+```mermaid
+flowchart TD
+    UI["React 18 + Vite Client<br/>Ledger · Analytics · Security Review"] -->|"REST (HttpOnly / SameSite JWT)"| API["Java 21 / Spring Boot 3 / Spring Security 6<br/>@PreAuthorize · Parameterized JPA · Bean Validation"]
+    API --> DB[("H2 / PostgreSQL<br/>Tenant-Isolated Ledger")]
+    TEST["Python 3.10 Pentest Suite<br/>7/7 Automated Exploit Checks"] -->|"Burp Suite & Regression Audit"| API
 ```
 
 ---
@@ -44,14 +31,14 @@ The project integrates the deep financial analytics capabilities of an expense m
 
 During security reconnaissance using **Burp Suite Professional / Community (Proxy, Repeater, Intruder)**, multiple OWASP API vulnerabilities were discovered and documented:
 
-| Vulnerability & CWE | Legacy Vulnerable State | Hardened Defense (Spring Boot 3 & Spring Security 6) | Verdict |
-| :--- | :--- | :--- | :--- |
-| **BOLA / IDOR (CWE-306 / 639)** | Missing authentication on `/getUsers` exposed all private transactions. | Method-level security (`@PreAuthorize`) + JPA parameterized tenancy scoping. | **✔ HTTP 403 Forbidden** |
-| **Cross-Tenant IDOR (CWE-639)** | `DELETE` & `PUT` trusted caller ID without ownership validation. | Dual-condition lookup: `findByIdAndUserEmail(id, email)`. | **✔ HTTP 403 Forbidden** |
-| **SQL Injection (CWE-89)** | Raw inputs concatenated into database queries. | Spring Data JPA / Hibernate parameterized prepared statements. | **✔ Fully Parameterized** |
-| **Mass Assignment (CWE-915)** | Accepted negative balances and injected administrative roles. | Jakarta Bean Validation (`@Positive`, `@NotBlank`, strict DTOs). | **✔ HTTP 400 Bad Request** |
-| **Error Leakage (CWE-209)** | Database driver exceptions and stack traces leaked in HTTP 500. | `@RestControllerAdvice` sanitization returning generic error JSON. | **✔ Zero Stack Leakage** |
-| **Session Hijacking (CWE-384)** | Plain tokens stored in localStorage. | Stateless HMAC-SHA256 JWT in `HttpOnly` / `SameSite` cookies + BCrypt (12 rounds). | **✔ Immune to XSS Theft** |
+| Vulnerability, CWE & OWASP Mapping | CVSS | Legacy Vulnerable State | Hardened Defense (Spring Boot 3 & Spring Security 6) | Verdict |
+| :--- | :--- | :--- | :--- | :--- |
+| **BOLA / IDOR (`CWE-306 / 639`)** · *API1:2023 / A01:2021* | **8.2 High** | Missing authentication on `/getUsers` exposed all private transactions. | Method-level security (`@PreAuthorize`) + JPA parameterized tenancy scoping. | **✔ HTTP 403 Forbidden** |
+| **Cross-Tenant IDOR (`CWE-639`)** · *API1:2023 / A01:2021* | **7.5 High** | `DELETE` & `PUT` trusted caller ID without ownership validation. | Dual-condition lookup: `findByIdAndUserEmail(id, email)`. | **✔ HTTP 403 Forbidden** |
+| **SQL Injection (`CWE-89`)** · *A03:2021* | **9.8 Critical** | Raw inputs concatenated into database queries. | Spring Data JPA / Hibernate parameterized prepared statements. | **✔ Fully Parameterized** |
+| **Mass Assignment (`CWE-915`)** · *API3:2023* | **7.1 High** | Accepted negative balances and injected administrative roles. | Jakarta Bean Validation (`@Positive`, `@NotBlank`, strict DTOs). | **✔ HTTP 400 Bad Request** |
+| **Error Leakage (`CWE-209`)** · *A05:2021* | **5.3 Medium** | Database driver exceptions and stack traces leaked in HTTP 500. | `@RestControllerAdvice` sanitization returning generic error JSON. | **✔ Zero Stack Leakage** |
+| **Session Hijacking (`CWE-384`)** · *A07:2021* | **7.4 High** | Plain tokens stored in localStorage. | Stateless HMAC-SHA256 JWT in `HttpOnly` / `SameSite` cookies + BCrypt (12 rounds). | **✔ Immune to XSS Theft** |
 
 ---
 

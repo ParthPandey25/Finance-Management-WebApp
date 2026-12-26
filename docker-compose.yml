@@ -1,0 +1,22 @@
+services:
+  backend:
+    image: eclipse-temurin:21-jdk-alpine
+    container_name: finance-spring-api
+    working_dir: /app
+    volumes:
+      - ./backend-java:/app
+    ports:
+      - "8080:8080"
+    command: sh -c "./mvnw spring-boot:run"
+
+  frontend:
+    image: node:20-alpine
+    container_name: finance-react-client
+    working_dir: /app
+    volumes:
+      - ./client:/app
+    ports:
+      - "5173:5173"
+    command: sh -c "npm install && npm run dev -- --host"
+    depends_on:
+      - backend
